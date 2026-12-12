@@ -39,7 +39,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('StockTrack'), findsOneWidget);
+    // Brand is an image lockup (Easy HVAC + Tempstar Elite Dealer), not text.
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Image && (w.image as AssetImage).assetName.contains(
+          'easy_hvac_logo.png',
+        ),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Warehouse Dashboard'), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
   });

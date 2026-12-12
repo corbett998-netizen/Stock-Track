@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,6 +46,14 @@ void main() {
 
     // The tested shell is still there…
     expect(find.text('Warehouse Dashboard'), findsOneWidget);
+    // …and the cluster starts collapsed (just the grip handle) — double-tap it
+    // to expand before the tool column is visible.
+    expect(find.byIcon(Icons.drag_indicator), findsOneWidget); // the grip handle
+    await tester.tap(find.byIcon(Icons.drag_indicator));
+    await tester.pump(kDoubleTapMinTime);
+    await tester.tap(find.byIcon(Icons.drag_indicator));
+    await tester.pumpAndSettle();
+
     // …with the whole config-driven button set floating directly on top as one
     // draggable cluster (grip handle + one slot per tool spec). Launch-tools render
     // a HarnessToolButton; a STATEFUL builder-tool (the floating mic) renders its own
@@ -60,6 +69,12 @@ void main() {
     'a tool button opens ITS tool over the same screen; cluster floats above',
     (tester) async {
       await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+
+      // The cluster starts collapsed — double-tap the grip to expand it first.
+      await tester.tap(find.byIcon(Icons.drag_indicator));
+      await tester.pump(kDoubleTapMinTime);
+      await tester.tap(find.byIcon(Icons.drag_indicator));
       await tester.pumpAndSettle();
 
       // Tap the Report-queue button → its screen opens DIRECTLY (fullscreenDialog on
